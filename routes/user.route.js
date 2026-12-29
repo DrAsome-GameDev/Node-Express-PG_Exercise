@@ -2,6 +2,11 @@ import express from "express"
 
 //importing from files
 import db from '../db.js';
+import {
+    userEntryValidation,
+    userPatchValidation,
+    handleValidationErrors
+} from '../validators/user.validator.js'
 
 const router = express.Router();
 
@@ -25,14 +30,8 @@ router.get(`/:id`, async(req, res) => {
 })
 
 //add a user request for user table
-router.post(`/`, async(req, res) => {
+router.post(`/`, userEntryValidation, handleValidationErrors, async(req, res) => {
     const {name, email} = req.body ?? {};
-
-    if(!name)
-        return res.status(400).json({error:'name is required'});
-
-    if(!email)
-        return res.status(400).json({error:'email is required'});
 
     const { rows } = await db.query(
         `INSERT INTO users(name, email) VALUES ($1, $2) RETURNING *`,
@@ -43,7 +42,7 @@ router.post(`/`, async(req, res) => {
 });
 
 //update user request for user table
-router.patch(`/:id`, async(req, res) => {
+router.patch(`/:id`, userPatchValidation, handleValidationErrors, async(req, res) => {
     const{name, email} = req.body ?? {};
 
     if([name, email].every((v) => v === undefined))

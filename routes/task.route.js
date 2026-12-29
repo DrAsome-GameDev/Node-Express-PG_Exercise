@@ -2,6 +2,11 @@ import express from "express"
 
 //importing from files
 import db from '../db.js';
+import{
+    taskEntryValidation,
+    taskPatchValidation,
+    handleValidationErrors
+} from '../validators/task.validator.js'
 
 const router = express.Router();
 
@@ -43,11 +48,8 @@ router.get(`/user/:id`, async (req, res) => {
 });
 
 //insert task request for tasks table
-router.post(`/`, async (req, res) => {
+router.post(`/`, taskEntryValidation, handleValidationErrors, async (req, res) => {
     const {title, due_date, user_id} = req.body ?? {};
-
-    if (!title)
-        return res.status(400).json({error: 'title is required'});
 
     const { rows } = await db.query(
         'INSERT INTO tasks (title, due_date, user_id) VALUES ($1, $2, $3) RETURNING *',
@@ -58,7 +60,7 @@ router.post(`/`, async (req, res) => {
 });
 
 //update task request for tasks table
-router.patch(`/:id`, async (req, res) => {
+router.patch(`/:id`, taskPatchValidation, handleValidationErrors, async (req, res) => {
     const {title, due_date, completed, user_id} = req.body ?? {};
 
     if([title, due_date, completed, user_id].every((v) => v === undefined))
