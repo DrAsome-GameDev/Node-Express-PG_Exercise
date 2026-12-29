@@ -13,14 +13,15 @@ const router = express.Router();
 //get request for tasks table, include users names assigned to tasks
 //can also be used to narrow tasks by name
 router.get(`/`, async (req, res) => {
-    const { name } = req.query;
+    const { name, completed } = req.query;
     const { rows } = await db.query(
        `SELECT tasks.*, users.name as user_name
         FROM tasks
         LEFT JOIN users ON users.id = tasks.user_id
-        WHERE $1::text IS NULL OR users.name ILIKE $1
+        WHERE ($1::text IS NULL OR users.name ILIKE $1)
+          AND ($2::boolean IS NULL OR tasks.completed = $2)
         ORDER BY tasks.id`,
-        [name ?? null]
+        [name ?? null, completed ?? null]
     );
     res.json(rows);
 });
