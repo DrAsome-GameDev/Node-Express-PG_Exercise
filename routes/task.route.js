@@ -20,6 +20,19 @@ router.get(`/`, async (req, res) => {
     res.json(rows);
 });
 
+//get one task request from tasks table
+router.get(`/:id`, async (req, res) => {
+    const { rows } = await db.query(
+        'SELECT * FROM tasks WHERE id = $1',
+        [req.params.id]
+    );
+
+    if(!rows[0])
+        return res.status(404).json({error: 'Task not found'});
+
+    res.json(rows[0]);
+});
+
 //get request for tasks for one user
 router.get(`/user/:id`, async (req, res) => {
     const { rows } = await db.query(

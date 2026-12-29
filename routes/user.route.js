@@ -11,6 +11,19 @@ router.get(`/`, async(req, res) => {
     res.json(rows);
 });
 
+//get request for a single user
+router.get(`/:id`, async(req, res) => {
+    const { rows } = await db.query(
+        'SELECT * FROM users WHERE id = $1',
+        [req.params.id]
+    );
+
+    if(!rows[0])
+        return res.status(404).json({error:'User not found'});
+
+    res.json(rows[0]);
+})
+
 //add a user request for user table
 router.post(`/`, async(req, res) => {
     const {name, email} = req.body ?? {};
