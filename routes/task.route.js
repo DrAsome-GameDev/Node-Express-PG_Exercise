@@ -10,17 +10,25 @@ import{
 
 const router = express.Router();
 
+const SORT_COLUMNS = { id: 'tasks.id', due_date: 'tasks.due_date'};
+
 //get request for tasks table, include users names assigned to tasks
 //can also be used to narrow tasks by name
 router.get(`/`, async (req, res) => {
-    const { name, completed } = req.query;
+    const { name, completed, sort = 'id', order = 'asc' } = req.query;
+
+    if(!Object.hasOwn(SORT_COLUMNS, sort))
+        return res.status(400).json({error:'sort must be id or due_date'});
+    if(order !== 'asc' && order !== 'desc')
+        return res.status(400).json({error:'order must be asc or desc'});
+
     const { rows } = await db.query(
        `SELECT tasks.*, users.name as user_name
         FROM tasks
         LEFT JOIN users ON users.id = tasks.user_id
         WHERE ($1::text IS NULL OR users.name ILIKE $1)
           AND ($2::boolean IS NULL OR tasks.completed = $2)
-        ORDER BY tasks.id`,
+        ORDER BY ${SORT_COLUMNS[sort]} ${order} NULLS LAST, tasks.id`,
         [name ?? null, completed ?? null]
     );
     res.json(rows);
